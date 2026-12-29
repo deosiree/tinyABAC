@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { RequirePerm } from './components/RequirePerm';
+import { RequireCap } from './components/RequireCap';
 import { AdminLayout } from './layouts/AdminLayout';
 import { DashboardPage } from './pages/DashboardPage';
+import { DocumentsPage } from './pages/DocumentsPage';
 import { LoginPage } from './pages/LoginPage';
-import { MenusPage } from './pages/MenusPage';
-import { RolesPage } from './pages/RolesPage';
+import { PoliciesPage } from './pages/PoliciesPage';
+import { SimulatorPage } from './pages/SimulatorPage';
 import { UsersPage } from './pages/UsersPage';
 import { useAuthStore } from './stores/auth';
 
@@ -27,28 +28,29 @@ export function App() {
         <Route path="/" element={user ? <AdminLayout /> : <Navigate to="/login" replace />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="documents" element={<DocumentsPage />} />
           <Route
-            path="system/users"
+            path="policies"
             element={
-              <RequirePerm code="user:list">
+              <RequireCap cap="policy:read">
+                <PoliciesPage />
+              </RequireCap>
+            }
+          />
+          <Route
+            path="simulator"
+            element={
+              <RequireCap cap="simulator:use">
+                <SimulatorPage />
+              </RequireCap>
+            }
+          />
+          <Route
+            path="users"
+            element={
+              <RequireCap cap="user:read">
                 <UsersPage />
-              </RequirePerm>
-            }
-          />
-          <Route
-            path="system/roles"
-            element={
-              <RequirePerm code="role:list">
-                <RolesPage />
-              </RequirePerm>
-            }
-          />
-          <Route
-            path="system/menus"
-            element={
-              <RequirePerm code="menu:list">
-                <MenusPage />
-              </RequirePerm>
+              </RequireCap>
             }
           />
         </Route>

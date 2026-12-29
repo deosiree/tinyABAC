@@ -6,20 +6,24 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"tinyrbac/internal/auth"
-	"tinyrbac/internal/middleware"
-	"tinyrbac/internal/service"
+	"tinyabac/internal/auth"
+	"tinyabac/internal/middleware"
+	"tinyabac/internal/service"
 )
 
 type AuthHandler struct {
-	authSvc  *service.AuthService
-	provider auth.Provider
+	authSvc          *service.AuthService
+	abacSvc          *service.ABACService
+	provider         auth.Provider
+	allowEnvOverride bool
 }
 
-func NewAuthHandler(authSvc *service.AuthService, provider auth.Provider) *AuthHandler {
+func NewAuthHandler(authSvc *service.AuthService, abacSvc *service.ABACService, provider auth.Provider, allowEnvOverride bool) *AuthHandler {
 	return &AuthHandler{
-		authSvc:  authSvc,
-		provider: provider,
+		authSvc:          authSvc,
+		abacSvc:          abacSvc,
+		provider:         provider,
+		allowEnvOverride: allowEnvOverride,
 	}
 }
 
@@ -53,12 +57,20 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
+	env := middleware.CollectEnv(c, user, h.allowEnvOverride)
+	caps, err := h.abacSvc.GetCapabilities(c.Request.Context(), id.TenantID, user, env)
+	if err != nil {
+		caps = []string{"dashboard:view", "document:list"}
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"code":    0,
 		"message": "ok",
 		"data": gin.H{
-			"credential": cred,
-			"user":       user,
+			"credential":   cred,
+			"user":         user,
+			"capabilities": caps,
+			"env":          env,
 		},
 	})
 }
@@ -72,7 +84,7 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"code": 0, "message": "ok", "data": nil})
 }
 
-// Me GET /api/me
+// Me GET /api/me 返回当前主体属性、实时环境上下文及基于 ABAC 策略计算出的页面能力集合。
 func (h *AuthHandler) Me(c *gin.Context) {
 	id, ok := middleware.GetIdentity(c)
 	if !ok {
@@ -86,24 +98,10 @@ func (h *AuthHandler) Me(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"code":    0,
-		"message": "ok",
-		"data":    user,
-	})
-}
-
-// Menus GET /api/menus
-func (h *AuthHandler) Menus(c *gin.Context) {
-	id, ok := middleware.GetIdentity(c)
-	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"code": http.StatusUnauthorized, "message": "unauthenticated", "data": nil})
-		return
-	}
-
-	menus, perms, err := h.authSvc.GetUserMenus(c.Request.Context(), id.TenantID, id.RoleIDs)
+	env := middleware.CollectEnv(c, user, h.allowEnvOverride)
+	caps, err := h.abacSvc.GetCapabilities(c.Request.Context(), id.TenantID, user, env)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"code": http.StatusInternalServerError, "message": "load menus failed", "data": nil})
+		c.JSON(http.StatusInternalServerError, gin.H{"code": http.StatusInternalServerError, "message": "load capabilities failed", "data": nil})
 		return
 	}
 
@@ -111,8 +109,9 @@ func (h *AuthHandler) Menus(c *gin.Context) {
 		"code":    0,
 		"message": "ok",
 		"data": gin.H{
-			"menus":       menus,
-			"permissions": perms,
+			"user":         user,
+			"capabilities": caps,
+			"env":          env,
 		},
 	})
 }

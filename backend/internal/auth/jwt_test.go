@@ -14,7 +14,7 @@ func TestJWTProvider_IssueAndVerify(t *testing.T) {
 	ctx := context.Background()
 	rec := httptest.NewRecorder()
 
-	origin := Identity{UserID: 42, TenantID: 7, RoleIDs: []uint64{1, 3}}
+	origin := Identity{UserID: 42, TenantID: 7, Username: "east_fin_sr", IsAdmin: false}
 	cred, err := p.Issue(ctx, rec, origin)
 	if err != nil {
 		t.Fatalf("Issue() error = %v", err)
@@ -32,7 +32,7 @@ func TestJWTProvider_IssueAndVerify(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Verify() error = %v", err)
 	}
-	if got.UserID != origin.UserID || got.TenantID != origin.TenantID || len(got.RoleIDs) != 2 {
+	if got.UserID != origin.UserID || got.TenantID != origin.TenantID || got.Username != origin.Username || got.IsAdmin != origin.IsAdmin {
 		t.Fatalf("Verify() identity mismatch: got %+v, want %+v", got, origin)
 	}
 }

@@ -3,29 +3,40 @@ package service
 import (
 	"testing"
 
-	"tinyrbac/internal/model"
+	"tinyabac/internal/model"
 )
 
-func TestBuildMenuTree(t *testing.T) {
-	menus := []model.Menu{
-		{TenantModel: model.TenantModel{BaseModel: model.BaseModel{ID: 1}}, ParentID: 0, Name: "仪表盘", Path: "/dashboard", Type: model.MenuTypeMenu, Sort: 1},
-		{TenantModel: model.TenantModel{BaseModel: model.BaseModel{ID: 2}}, ParentID: 0, Name: "系统管理", Path: "/system", Type: model.MenuTypeDir, Sort: 2},
-		{TenantModel: model.TenantModel{BaseModel: model.BaseModel{ID: 3}}, ParentID: 2, Name: "用户管理", Path: "/system/users", Type: model.MenuTypeMenu, Sort: 1},
-		{TenantModel: model.TenantModel{BaseModel: model.BaseModel{ID: 4}}, ParentID: 2, Name: "角色管理", Path: "/system/roles", Type: model.MenuTypeMenu, Sort: 2},
-		{TenantModel: model.TenantModel{BaseModel: model.BaseModel{ID: 5}}, ParentID: 999, Name: "孤立菜单", Path: "/orphan", Type: model.MenuTypeMenu, Sort: 3},
+func TestUserAndDocumentAttributeMaps(t *testing.T) {
+	u := &model.User{
+		BaseModel:  model.BaseModel{ID: 11},
+		TenantID:   1,
+		Username:   "east_fin_jr",
+		Department: "finance",
+		Region:     "east",
+		Level:      1,
+		Clearance:  "internal",
+		IsAdmin:    false,
+		MFAEnabled: false,
+		Attributes: model.JSONMap{"cost_center": "EAST-FIN"},
+	}
+	sm := u.ToSubjectMap()
+	if sm["region"] != "east" || sm["department"] != "finance" || sm["cost_center"] != "EAST-FIN" || sm["id"] != uint64(11) {
+		t.Fatalf("unexpected subject map: %+v", sm)
 	}
 
-	tree := buildMenuTree(menus)
-	if len(tree) != 3 {
-		t.Fatalf("expected 3 root nodes (dashboard, system, orphan), got %d", len(tree))
+	d := &model.Document{
+		TenantModel:    model.TenantModel{BaseModel: model.BaseModel{ID: 21}, TenantID: 1},
+		DocType:        "expense",
+		Department:     "finance",
+		Region:         "east",
+		Classification: "internal",
+		Amount:         4800,
+		Status:         "pending",
+		OwnerID:        11,
+		Attributes:     model.JSONMap{"project": "EAST-OPS"},
 	}
-	if tree[0].Name != "仪表盘" || tree[1].Name != "系统管理" || tree[2].Name != "孤立菜单" {
-		t.Fatalf("unexpected root order: %+v", tree)
-	}
-	if len(tree[1].Children) != 2 {
-		t.Fatalf("expected 2 children under 系统管理, got %d", len(tree[1].Children))
-	}
-	if tree[1].Children[0].Name != "用户管理" || tree[1].Children[1].Name != "角色管理" {
-		t.Fatalf("unexpected children under 系统管理: %+v", tree[1].Children)
+	rm := d.ToResourceMap()
+	if rm["type"] != "expense" || rm["amount"] != 4800.0 || rm["owner_id"] != uint64(11) || rm["project"] != "EAST-OPS" {
+		t.Fatalf("unexpected resource map: %+v", rm)
 	}
 }

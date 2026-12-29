@@ -12,10 +12,13 @@ var (
 )
 
 // Identity 表示当前登录用户的核心身份上下文。
+// 在 ABAC 模式下，Token/Session 仅保存最小身份标识，完整主体属性由 PIP 按请求实时从数据库加载，
+// 确保管理员修改用户部门、大区、职级或密级后立即生效。
 type Identity struct {
-	UserID   uint64   `json:"user_id"`
-	TenantID uint64   `json:"tenant_id"`
-	RoleIDs  []uint64 `json:"role_ids"`
+	UserID   uint64 `json:"user_id"`
+	TenantID uint64 `json:"tenant_id"`
+	Username string `json:"username"`
+	IsAdmin  bool   `json:"is_admin"`
 }
 
 // Provider 抽象 JWT 与 Cookie-Session 两种认证策略。
