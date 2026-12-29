@@ -192,6 +192,8 @@ export function SimulatorPage() {
                     borderRadius: 4,
                     background: p.expected === 'ALLOW' ? '#dcfce7' : '#fee2e2',
                     color: p.expected === 'ALLOW' ? '#166534' : '#991b1b',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
                   }}
                 >
                   预期 {p.expected}

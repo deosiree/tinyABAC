@@ -91,6 +91,8 @@ export function LoginPage() {
                 border: '1px solid #cbd5e1',
                 background: '#ffffff',
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
               }}
             >
               切换为{mockMode ? '后端 API' : '本地 Mock'}

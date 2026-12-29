@@ -61,6 +61,11 @@ export function AdminLayout() {
       <aside
         style={{
           width: 232,
+          flexShrink: 0,
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          overflowY: 'auto',
           background: '#ffffff',
           borderRight: '1px solid #e2e8f0',
           padding: 12,
