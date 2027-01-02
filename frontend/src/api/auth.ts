@@ -1,26 +1,5 @@
+import type { EnvContext, UserProfile } from './abac';
 import { request } from './client';
-
-export interface UserProfile {
-  id: number;
-  tenant_id: number;
-  username: string;
-  nickname: string;
-  email: string;
-}
-
-export interface MenuNode {
-  id: number;
-  parent_id: number;
-  name: string;
-  path: string;
-  component: string;
-  icon: string;
-  permission: string;
-  type: number;
-  sort: number;
-  visible: boolean;
-  children?: MenuNode[];
-}
 
 export interface LoginResult {
   credential: {
@@ -29,6 +8,14 @@ export interface LoginResult {
     expires_in: number;
   };
   user: UserProfile;
+  capabilities: string[];
+  env: EnvContext;
+}
+
+export interface MeResult {
+  user: UserProfile;
+  capabilities: string[];
+  env: EnvContext;
 }
 
 export function loginApi(body: { tenant_code: string; username: string; password: string }) {
@@ -43,9 +30,5 @@ export function logoutApi() {
 }
 
 export function fetchMeApi() {
-  return request<UserProfile>('/api/me');
-}
-
-export function fetchMenusApi() {
-  return request<{ menus: MenuNode[]; permissions: string[] }>('/api/menus');
+  return request<MeResult>('/api/me');
 }

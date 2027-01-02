@@ -1,25 +1,25 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: tinyrbac-postgres
+    container_name: tinyabac-postgres
     restart: unless-stopped
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-tinyrbac}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tinyrbac123}
-      POSTGRES_DB: ${POSTGRES_DB:-tinyrbac}
+      POSTGRES_USER: ${POSTGRES_USER:-tinyabac}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tinyabac123}
+      POSTGRES_DB: ${POSTGRES_DB:-tinyabac}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tinyrbac} -d ${POSTGRES_DB:-tinyrbac}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tinyabac} -d ${POSTGRES_DB:-tinyabac}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: tinyrbac-redis
+    container_name: tinyabac-redis
     restart: unless-stopped
     ports:
       - "${REDIS_PORT:-6379}:6379"

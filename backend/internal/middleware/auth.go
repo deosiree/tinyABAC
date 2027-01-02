@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"tinyrbac/internal/auth"
+	"tinyabac/internal/auth"
 )
 
 const (
